@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.canett.busydoom'
+    compileSdk 35
+    // La CI passe la version du NDK déjà installé sur la machine (-PndkVersionOverride=...).
+    if (project.hasProperty('ndkVersionOverride')) {
+        ndkVersion project.property('ndkVersionOverride')
+    }
+
+    defaultConfig {
+        applicationId 'com.canett.busydoom'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+
+    // Clé fixe, rangée dans le dépôt, pour qu'une nouvelle version s'installe
+    // par-dessus l'ancienne. Aucune valeur de sécurité : un PoC en installation directe.
+    signingConfigs {
+        sideload {
+            storeFile file('busydoom-sideload.p12')
+            storePassword 'busydoom'
+            keyAlias 'busydoom'
+            keyPassword 'busydoom'
+            storeType 'pkcs12'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.sideload
+        }
+        debug {
+            signingConfig signingConfigs.sideload
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

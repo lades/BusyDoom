@@ -1,0 +1,11 @@
+.gradle/
+build/
+build-host/
+local.properties
+*.iml
+.idea/
+.cxx/
+app/.cxx/
+app/src/main/assets/freedoom1.wad
+app/src/main/assets/freedoom-COPYING.txt
+__pycache__/
