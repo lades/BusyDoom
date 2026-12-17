@@ -9,3 +9,9 @@ app/.cxx/
 app/src/main/assets/freedoom1.wad
 app/src/main/assets/freedoom-COPYING.txt
 __pycache__/
+
+# Firmware
+firmware/app/doomgeneric/
+firmware/.build/
+firmware/dist/
+firmware/tools/host/build/

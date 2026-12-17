@@ -1,0 +1,11 @@
+App(
+    appid="busydoom",
+    name="Doom",
+    apptype=FlipperAppType.DEBUG,
+    entry_point="busydoom_app",
+    requires=["gui", "storage", "power_srv"],
+    stack_size=16 * 1024,
+    order=1,
+    sources=["*.c"],
+    targets=["f20", "f21", "f22"],
+)

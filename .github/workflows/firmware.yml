@@ -1,0 +1,84 @@
+name: Firmware
+
+# Compile le firmware officiel de la BUSY Bar avec Doom dedans.
+# « Run workflow » permet de choisir la version du firmware officiel (celle de votre barre)
+# et, si besoin, la valeur intercom_version que donne votre barre.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/**"
+      - "app/src/main/cpp/doomgeneric/**"
+      - ".github/workflows/firmware.yml"
+  workflow_dispatch:
+    inputs:
+      firmware_tag:
+        description: "Version du firmware officiel (celle de votre barre)"
+        default: "1.6.2"
+      intercom_version:
+        description: "intercom_version de votre barre, si elle diffère du commit de cette version (sinon vide)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    env:
+      FW_TAG: ${{ inputs.firmware_tag || '1.6.2' }}
+      INTERCOM_VERSION: ${{ inputs.intercom_version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Outils
+        run: sudo apt-get update -q && sudo apt-get install -y -q pngquant gcc-multilib
+
+      # Le côté Doom du firmware, compilé pour PC en 32 bits et piloté comme la barre.
+      - name: Essai du jeu sur PC
+        run: |
+          curl -fsSL -o freedoom.zip https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
+          echo "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59  freedoom.zip" | sha256sum -c -
+          sudo mkdir -p /ext/doom && sudo chown "$USER" /ext/doom
+          unzip -j -o freedoom.zip freedoom-0.13.0/freedoom1.wad -d /ext/doom/
+          firmware/tools/host/build_host.sh "$RUNNER_TEMP/host"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/host/host_doom" /ext/doom/freedoom1.wad 1024 1000 | tee partie.log
+          grep -q "TOUT EST BON" partie.log
+          BUSYDOOM_QUIT_TEST=1 "$RUNNER_TEMP/host/host_doom" /ext/doom/freedoom1.wad 1024 2000 | grep RESULT
+
+      - name: Firmware ${{ env.FW_TAG }} + Doom
+        run: STOCK=1 WORK="$RUNNER_TEMP/build" OUT="$PWD/dist" firmware/build.sh "$FW_TAG"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: busydoom-firmware-${{ env.FW_TAG }}
+          path: dist/*
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="firmware-$FW_TAG${INTERCOM_VERSION:+-$INTERCOM_VERSION}"
+          intercom=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["intercom_version"])' dist/busydoom-firmware-$FW_TAG.tgz.json)
+          cat > notes.md <<EOF
+          Firmware officiel **$FW_TAG** de la BUSY Bar, avec Doom (appli de débogage), compilé depuis ${GITHUB_SHA::7}.
+
+          - \`busydoom-firmware-$FW_TAG.tgz\` : le firmware avec Doom.
+          - \`retour-firmware-$FW_TAG.tgz\` : le même, sans Doom, compilé ici depuis les sources officielles.
+          - Les \`.json\` : version, intercom (\`$intercom\`), empreinte SHA-256.
+
+          Pour une barre dont \`intercom_version\` vaut \`$intercom\`. Installation et risques : firmware/README.md.
+          Jamais essayé sur une vraie barre au moment de la publication.
+          EOF
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+            gh release edit "$tag" --notes-file notes.md
+          else
+            gh release create "$tag" dist/* --latest=false --prerelease \
+              --title "BusyDoom firmware $FW_TAG" --notes-file notes.md
+          fi

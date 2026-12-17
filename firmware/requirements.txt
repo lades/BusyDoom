@@ -1,0 +1,21 @@
+# Modules Python pour fbt (le système de compilation du firmware de la BUSY Bar).
+# Versions essayées avec Python 3.11 ; Python 3.13 n'est pas accepté par fbt.
+ansi==0.3.7
+colorlog==6.12.0
+crc==8.0.0
+cryptography==51.0.1
+cxxheaderparser==2.2.0
+ecdsa==0.19.2
+grpcio-tools==1.86.1
+heatshrink2==0.15.0
+lxml==6.2.1
+lz4==4.4.5
+oslex==2.0.0
+pillow==13.0.0
+protobuf==7.37.0
+pyelftools==0.33
+pypng==0.20220715.0
+pyserial==3.5
+PyYAML==6.0.5
+requests==2.34.2
+SCons==4.11.1

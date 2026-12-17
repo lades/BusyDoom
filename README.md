@@ -1,15 +1,19 @@
 # BusyDoom
 
-**Doom sur la BUSY Bar. Pour être exact : à côté.**
+**Doom sur la BUSY Bar. D'abord à côté, maintenant dedans.**
 
-BusyDoom affiche Doom sur la BUSY Bar et se joue avec sa molette. Autant le dire avant qu'un
-lecteur attentif ne le fasse en commentaire : Doom ne tourne pas sur la barre. Il tourne sur un
-téléphone Android, qui envoie chaque image à la barre par Wi-Fi, aussi souvent qu'elle veut bien
-les prendre. La barre affiche, signale qu'on a tourné la molette, et ne pose pas de questions.
+BusyDoom, ce sont deux façons de mettre Doom sur la BUSY Bar :
+
+- **L'appli Android** : Doom tourne sur un téléphone, qui envoie chaque image à la barre par
+  Wi-Fi, aussi souvent qu'elle veut bien les prendre. La barre affiche, signale qu'on a tourné
+  la molette, et ne pose pas de questions. C'est de la triche, assumée plus bas.
+- **Le firmware** ([`firmware/`](firmware/)) : Doom compilé dans le firmware de la barre, sur
+  son propre processeur, sans téléphone. Il compile et se joue sur PC ; personne ne l'a encore
+  lancé sur une vraie barre.
 
 ![Ce que montre la barre, image par image](docs/planche.png)
 
-## Les aveux
+## L'appli : les aveux
 
 | | Ce qu'il fait |
 |---|---|
@@ -31,7 +35,8 @@ BusyDoom rejoint donc une catégorie moins prestigieuse, celle des appareils qui
 aux côtés du célèbre test de grossesse de 2020, sur lequel Doom n'avait jamais vraiment tourné
 non plus. Nous ne revendiquons pas de meilleure place.
 
-Si vous voyez passer « Doom tourne sur la BUSY Bar » avec un lien vers ce dépôt : non.
+Si vous voyez passer « Doom tourne sur la BUSY Bar » avec un lien vers ce dépôt : pour l'appli,
+non. Pour le firmware, peut-être, le jour où quelqu'un l'aura essayé.
 
 ## Ce que la triche rapporte quand même
 
@@ -44,12 +49,28 @@ Si vous voyez passer « Doom tourne sur la BUSY Bar » avec un lien vers ce dép
 ## La voie honnête
 
 Le firmware de la barre est ouvert. Un portage natif de doomgeneric y ferait tourner Doom pour
-de vrai, sans doute à pleine vitesse, et rendrait ce dépôt obsolète. Les contributions en ce sens
-sont bienvenues. Ailleurs.
+de vrai et rendrait l'appli obsolète. Les contributions en ce sens étaient bienvenues, ailleurs.
+Elles sont finalement arrivées ici : [`firmware/`](firmware/).
+
+![Les deux écrans de la barre, d'après l'essai du firmware sur PC](docs/firmware-planche.png)
+
+- Le firmware officiel, plus une appli **Doom** rangée avec les applis de débogage.
+- Un paquet de mise à jour à envoyer en USB, un outil qui vérifie avant d'envoyer, et un
+  paquet de retour au firmware d'origine.
+- Le jeu sur les deux écrans, à la molette et avec trois boutons. Pas de son.
+- Compilé par GitHub Actions (onglet Actions, workflow *Firmware*), pour la version de votre
+  barre.
+
+**État** : compile, passe ses essais sur PC avec les boutons de la barre (lancer une partie,
+tourner, tirer, avancer, sauvegarder, quitter). **Jamais lancé sur une vraie barre** : la
+mémoire libre, le sens de la molette et la vitesse restent à découvrir. Mode d'emploi et
+risques : [firmware/README.md](firmware/README.md).
+
+Le processeur de la barre fait enfin tout le travail. L'écran avant n'a toujours pas été prévenu.
 
 ---
 
-## Comment ça marche (la partie sérieuse)
+## L'appli : comment ça marche (la partie sérieuse)
 
 - **Le moteur** : [doomgeneric](https://github.com/ozkl/doomgeneric) (GPL-2.0), compilé en C
   avec le NDK. Les niveaux de [Freedoom](https://freedoom.github.io/) (Phase 1, libres) sont
@@ -77,7 +98,7 @@ sont bienvenues. Ailleurs.
   (son écran, relu dans le flux d'état). En haut à gauche : images par seconde acceptées, temps
   de réponse, taille d'une image, erreurs.
 
-## Installer et jouer
+## Installer l'appli et jouer
 
 1. Sur la barre : accès à l'API HTTP en Wi-Fi activé (interface web de la barre), IP fixe si
    possible.
@@ -101,7 +122,7 @@ sont bienvenues. Ailleurs.
 | Un cran de molette | 15° | De 5 à 45°. |
 | Images par seconde au plus | 0 | 0 : autant que la barre en accepte. |
 
-## État
+## État de l'appli
 
 C'est un PoC. **Vérifié sur PC**, sans téléphone ni barre (`tools/run_host_test.sh`) : le moteur
 compilé pour le PC, piloté par le même code Java que l'appli, face à une barre simulée
@@ -139,4 +160,5 @@ tools/check_java.sh                                   # le Java contre des signa
 
 Doom est une marque d'id Software ; la BUSY Bar, un produit de Flipper Devices. Projet
 indépendant, sans lien avec l'un ni avec l'autre. Licence GPL-2.0, comme doomgeneric (`LICENSE`).
-Freedoom : licence de type BSD (`freedoom-COPYING.txt` dans l'APK).
+Freedoom : licence de type BSD (`freedoom-COPYING.txt` dans l'APK). Le firmware de la BUSY Bar
+est sous GPL-2.0 lui aussi ; le dossier `firmware/` également.
